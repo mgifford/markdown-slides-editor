@@ -99,7 +99,7 @@
 
 ## Architecture Notes
 
-- There is no build step, no transpiler, no linter, and no GitHub Actions workflow yet.
+- There is no build step, no transpiler, and no linter.
 - There is no lint command and no `stylelint` (or other CSS) config, so CSS changes in `styles/app.css` have no automated checks. Verify visually in all three routes plus the one-page/print views when touching styles.
 - There is no external Markdown library yet; the current Markdown renderer is intentionally small and only supports the syntax implemented in `src/modules/markdown.js` and declared in `src/modules/directives.js`.
 - `src/modules/directives.js` is the authoritative directive grammar. Keep the renderer (`markdown.js`), parser (`parser.js`), validator (`validate.js`), AI prompt generator (`ai-prompt.js`), and `AI_AUTHORING.md` in lock-step with it — do not let a `::directive` exist in one surface and not the others.
@@ -137,7 +137,7 @@
 
 ## Validation and CI Reality
 
-- There are currently no CI workflows under `.github/workflows`.
+- `.github/workflows/tests.yml` runs every part of `npm test` on pull requests and on pushes to `main`, except for changes only in `docs/`. `deploy.yml` publishes the site.
 - There is currently no lint command.
 - There is currently no production build command.
 - The effective pre-check-in validation today is:
