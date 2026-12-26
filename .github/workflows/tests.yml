@@ -1,0 +1,52 @@
+name: Tests
+
+on:
+  pull_request:
+    # Not every .md file: the tests read decks and AI_AUTHORING.md.
+    paths-ignore: &docs-only
+      - 'docs/**'
+  push:
+    branches: [main]
+    paths-ignore: *docs-only
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes an unfinished run for the same branch pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Semantic export checks
+        if: ${{ !cancelled() }}
+        run: npm run test:semantics
+
+      - name: Math rendering checks
+        if: ${{ !cancelled() }}
+        run: npm run test:math
+
+      - name: Behaviour scenarios
+        if: ${{ !cancelled() }}
+        run: npm run test:bdd
